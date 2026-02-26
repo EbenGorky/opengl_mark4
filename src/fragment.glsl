@@ -2,8 +2,12 @@
 
 in vec3 Normal;
 in vec3 CurrLoc;
+in vec2 Texpos;
 out vec4 FragColor;
 
+uniform sampler2D base_color;
+uniform sampler2D matalic_color;
+uniform sampler2D normal;
 uniform vec3 lightpos;
 
 void main()
@@ -18,5 +22,9 @@ void main()
 	vec4 diffuseColor = lightColor * diffuseStr;
 
 	//FragColor = objectColor;
-	FragColor = objectColor * diffuseColor;
+	FragColor = mix(FragColor, vec4(texture(base_color, Texpos)),0.5f);
+	FragColor = mix(FragColor, vec4(texture(matalic_color, Texpos)),0.5f);
+	FragColor = mix(FragColor, vec4(texture(normal, Texpos)),0.5f);
+	//FragColor *= diffuseColor;
+	//FragColor *= 6;
 }

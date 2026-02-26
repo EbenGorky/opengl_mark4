@@ -20,6 +20,7 @@ Camera::Camera(GLFWwindow* window,Input* input) {
     proj = glm::perspective(glm::radians(45.0f), width / (float)height, 0.1f, 1000.0f);
     unit = 2.0f;
     pos = glm::vec3(150.0f,70.0f,0.0f);
+    // pos = glm::vec3(0.0f,0.0f,0.0f);
     orientation = glm::vec3(0.0f,0.0f,1.0f);
     std::cout<<"Camera class is created sucessfully!";
 }

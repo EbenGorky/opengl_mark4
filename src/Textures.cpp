@@ -9,62 +9,73 @@
 
 #include "Textures.h"
 
-extern GLFWwindow* window;
+Textures::Textures(GLFWwindow* window,std::string img_path) {
+    this->window = window;
+    glGenTextures(1, &handle);
+    glBindTexture(GL_TEXTURE_2D, handle);
 
-Texutres::Texutres() {
-    int width, height; glfwGetWindowSize(window, &width, &height);
-    glCreateTextures(GL_TEXTURE_2D, 1, &handle);
-    glTextureStorage2D(handle, 1, GL_RGBA32F, width, height);
-    glTextureParameteri(handle, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-    glTextureParameteri(handle, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-    glTextureParameteri(handle, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-    glTextureParameteri(handle, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-    glBindImageTexture(0, handle, 0, GL_FALSE, 0, GL_WRITE_ONLY, GL_RGBA32F);
-}
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
 
-Texutres::Texutres(std::string img_path) {
-    int width, height, num;
-	//std::cout << img_path.c_str() << std::endl;
-    unsigned char* data;
-	stbi_set_flip_vertically_on_load(true);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+
+    int channels;
+    // std::cout<<img_path<<std::endl;
+    unsigned char* data = stbi_load(img_path.c_str(), &width, &height, &channels, 0);
+
+    if (data)
     {
-		char* path = (char*)img_path.c_str();
-        data = stbi_load(path, &width, &height, &num, 4);
-	    if (!data) std::cout << "Failed to load texture" << std::endl;
+        format = (channels == 4) ? GL_RGBA : GL_RGB;
+
+        glTexImage2D(GL_TEXTURE_2D, 0, format, width, height, 0, format, GL_UNSIGNED_BYTE, data);
+
+        glGenerateMipmap(GL_TEXTURE_2D);
     }
-    glCreateTextures(GL_TEXTURE_2D, 1, &handle);
-    glTextureStorage2D(handle, 1, GL_RGBA16F, width, height);
-    glTextureParameteri(handle, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-    glTextureParameteri(handle, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-    glTextureParameteri(handle, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-    glTextureParameteri(handle, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-    glBindImageTexture(0, handle, 0, GL_FALSE, 0, GL_WRITE_ONLY, GL_RGBA16F);
-    
-	add_data(data, width, height);
-	glGenerateMipmap(handle);
-	stbi_image_free(data);
+    else
+    {
+        std::cout << "Failed to load texture\n";
+    }
+
+    stbi_image_free(data);
+}
+Textures::Textures(int w, int h, GLenum internalFmt, GLenum fmt, GLenum type)
+{
+    width = w;
+    height = h;
+    internalFormat = internalFmt;
+    format = fmt;
+
+    glGenTextures(1, &handle);
+    glBindTexture(GL_TEXTURE_2D, handle);
+
+    glTexImage2D(GL_TEXTURE_2D, 0, internalFormat, width, height, 0, format, type, nullptr); // ✅ NO IMAGE DATA
+
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
 }
 
-Texutres::~Texutres() {
+
+Textures::~Textures() {
     glDeleteTextures(1, &handle);
 }
 
-void Texutres::bind() {
+void Textures::bind(GLenum textureUnit) {
     //glBindImageTexture(0, handle, 0, GL_FALSE, 0, GL_WRITE_ONLY, GL_RGBA16F);
-    glBindTextureUnit(0, handle);
+    // glBindTextureUnit(0, handle);
+    glActiveTexture(textureUnit);
+    glBindTexture(GL_TEXTURE_2D, handle);
 }
 
-void Texutres::unbind() {
+void Textures::unbind() {
     //glBindImageTexture(0, 0, 0, GL_FALSE, 0, GL_WRITE_ONLY, GL_RGBA16F);
-    glBindTextureUnit(0, 0);
+    // glBindTextureUnit(0, 0);
+    glBindTexture(GL_TEXTURE_2D, 0);
 }
 
-void Texutres::add_data(unsigned char* data, int width, int height) {
-    glTextureSubImage2D(handle, 0, 0, 0, width, height, GL_RGBA, GL_UNSIGNED_BYTE, data);
-    //glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, data);
-    //glGenerateMipmap(GL_TEXTURE_2D);
-}
-
-GLuint Texutres::getHandle() {
+GLuint Textures::getHandle() {
     return handle;
 }

@@ -7,6 +7,8 @@ public:
 	FrameBuffer();
 	~FrameBuffer();
 
-	void attachTexture(GLenum attachment, Texutres* texture, GLint level);
+	void bind();
+	void attachTexture(GLenum attachment, Textures* texture, GLint level);
+	void attachRenderBuffer(GLenum attachment, RenderBuffer* renderBuffer);
 	GLuint getHandle();
 };

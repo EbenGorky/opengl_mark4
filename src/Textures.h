@@ -1,17 +1,18 @@
 #pragma once
 
-class Texutres {
+class Textures {
+	GLFWwindow* window;
 	GLuint handle;
 public:
+	GLenum internalFormat;
+	int width, height, format;
+	
+	Textures(GLFWwindow* window, std::string img_path);
+	Textures(int w, int h, GLenum internalFmt, GLenum fmt, GLenum type);
+	~Textures();
 
-	Texutres();
-	Texutres(std::string img_path);
-	~Texutres();
-
-	void bind();
+	void bind(GLenum textureUnit);
 	void unbind();
-
-	void add_data(unsigned char* data, int width, int height);
 
 	GLuint getHandle();
 };
